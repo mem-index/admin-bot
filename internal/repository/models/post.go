@@ -8,7 +8,6 @@ import (
 
 type Post struct {
 	ID        uuid.UUID
-	Tags      []string
 	Source    string
 	Link      string
 	CreatedAt sql.NullTime

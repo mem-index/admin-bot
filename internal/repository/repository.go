@@ -24,55 +24,16 @@ func (r *Database) Close() {
 	r.pool.Close()
 }
 
-func (r *Database) GetPostsByTag(ctx context.Context, tag string) ([]models.Post, error) {
-	const query = `
-		SELECT id, tags, source, link, created_at, message_id
-		FROM posts
-		WHERE $1 = ANY(tags)
-		ORDER BY created_at DESC
-		LIMIT 5
-	`
-
-	rows, err := r.pool.Query(ctx, query, tag)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var posts []models.Post
-	for rows.Next() {
-		var p models.Post
-		err := rows.Scan(
-			&p.ID,
-			&p.Tags,
-			&p.Source,
-			&p.Link,
-			&p.CreatedAt,
-			&p.MessageID,
-		)
-		if err != nil {
-			return nil, err
-		}
-		posts = append(posts, p)
-	}
-
-	return posts, rows.Err()
-}
-
-func (r *Database) GetPostsByTags(ctx context.Context, tags []string) ([]models.Post, error) {
-	if len(tags) == 0 {
-		return nil, nil
-	}
-
+func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]models.Post, error) {
 	query := `
-		SELECT id, tags, source, link, created_at, message_id
-		FROM posts
-		WHERE tags && $1
+		SELECT id, source, link, created_at, message_id
+		FROM memes
+		WHERE "caption" @@ plainto_tsquery($1)
 		ORDER BY created_at DESC
 		LIMIT 5
 	`
 
-	rows, err := r.pool.Query(ctx, query, tags)
+	rows, err := r.pool.Query(ctx, query, msg)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +44,6 @@ func (r *Database) GetPostsByTags(ctx context.Context, tags []string) ([]models.
 		var p models.Post
 		err := rows.Scan(
 			&p.ID,
-			&p.Tags,
 			&p.Source,
 			&p.Link,
 			&p.CreatedAt,

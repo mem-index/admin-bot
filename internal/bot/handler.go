@@ -64,8 +64,10 @@ func (b *Bot) greet(ctx context.Context, bt *bot.Bot, update *models.Update) {
 
 func (b Bot) sendHelp(ctx context.Context, to int64) {
 	b.bot.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID:      to,
-		Text:        `Напишите команду /find и через пробел слова для поиска!`,
+		ChatID: to,
+		Text: `Это бот для поиска мемов по описанию. В нашей базе проиндексировано несколько сообществ специализирущюхся на описании мемов. Поиск ведется по клчевым словам, которые вы должны написать боту. Если искомый мем не попал в выборку, попробуйте изменить комбинацию слов. 
+
+		По любым вопросам пишите @clickname.`,
 		ReplyMarkup: keyboard,
 	})
 }
@@ -83,8 +85,7 @@ func (b Bot) suggestSearch(ctx context.Context, to int64) {
 
 func (b *Bot) find(ctx context.Context, to int64, query string) {
 	msg := strings.ToLower(query)
-	tokens := strings.Split(msg, " ")
-	posts, err := b.db.GetPostsByTags(ctx, tokens)
+	posts, err := b.db.GetPostsByTags(ctx, msg)
 	if err != nil {
 		log.Println("error get posts", err)
 		return
