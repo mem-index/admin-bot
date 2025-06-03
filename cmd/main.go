@@ -8,11 +8,10 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"syscall"
 
 	"github.com/joho/godotenv"
 )
-
-// Send any text message to the bot after the bot has been started
 
 func main() {
 	err := godotenv.Load()
@@ -37,6 +36,12 @@ func main() {
 		panic(err)
 	}
 	log.Println("Start polling")
-	controller.Poll(ctx)
+	go controller.Poll(ctx)
+
+	quit := make(chan os.Signal, 1)
+
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
+	<-quit
+
 	log.Println("Stop polling")
 }

@@ -2,14 +2,20 @@ package bot
 
 import (
 	"context"
-	"fmt"
 	repository "index-bot/internal/repository"
-	"log"
-	"strings"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
 )
+
+var keyboard = &models.ReplyKeyboardMarkup{
+	Keyboard: [][]models.KeyboardButton{
+		{
+			{Text: FindMemeText},
+			{Text: GetHelpText},
+		},
+	},
+}
 
 type Bot struct {
 	bot *bot.Bot
@@ -17,47 +23,22 @@ type Bot struct {
 }
 
 func New(token string, db repository.Database) (*Bot, error) {
-	bt := Bot{
+	bt := &Bot{
 		db: db,
 	}
 	opts := []bot.Option{
 		bot.WithDefaultHandler(bt.defaultHandler),
+		bot.WithCallbackQueryDataHandler("button", bot.MatchTypePrefix, bt.callbackHandler),
 	}
 	b, err := bot.New(token, opts...)
 	if nil != err {
 		return nil, err
 	}
 
-	b.RegisterHandler(bot.HandlerTypeMessageText, "find", bot.MatchTypeCommand, bt.find)
+	b.RegisterHandler(bot.HandlerTypeMessageText, "start", bot.MatchTypeCommand, bt.greet)
 
 	bt.bot = b
-	return &bt, nil
-}
-
-func (b Bot) defaultHandler(ctx context.Context, bt *bot.Bot, update *models.Update) {
-	bt.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   `Напишите команду /find и через пробел слова для поиска!`,
-	})
-}
-
-func (b Bot) find(ctx context.Context, bt *bot.Bot, update *models.Update) {
-	msg := strings.ToLower(update.Message.Text)
-	tokens := strings.Split(msg, " ")
-	posts, err := b.db.GetPostsByTags(ctx, tokens)
-	if err != nil {
-		log.Println("error get posts", err)
-		return
-	}
-	buf := new(strings.Builder)
-	for i, post := range posts {
-		fmt.Fprintf(buf, "%d: %s\n", i+1, post.Link)
-	}
-	answer := buf.String()
-	bt.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   answer,
-	})
+	return bt, nil
 }
 
 func (b Bot) Poll(ctx context.Context) {
