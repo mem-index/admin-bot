@@ -1,0 +1,26 @@
+services:
+  index_db:
+    image: postgres:17
+    container_name: index-db
+    environment:
+      POSTGRES_USER: admin       # Замените на свой username
+      POSTGRES_PASSWORD: admin   # Замените на свой пароль
+      POSTGRES_DB: memeindex          # Замените на имя БД
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Тома для данных
+    ports:
+      - "5433:5432"  # Порт Postgres (внутри контейнера : на хосте)
+    restart: unless-stopped
+  index_bot:
+    image: registry.toadonload.ru/indexbot
+    container_name: index-bot
+    environment:
+      TOKEN: <token>
+      DB_HOST: localhost
+      DB_PORT: 5433
+      DB_USER: admin
+      DB_PASSWD: admin
+      DB_DATABASE: memeindex
+    
+volumes:
+  postgres_data:  # Том для Postgres

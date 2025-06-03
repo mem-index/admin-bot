@@ -17,7 +17,7 @@ import (
 func main() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("Error loading .env file")
+		log.Println("load env file error", err.Error())
 	}
 	var cfg config.Config
 	if err := cfg.Env(); err != nil {
