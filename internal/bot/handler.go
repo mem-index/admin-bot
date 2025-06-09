@@ -94,15 +94,12 @@ func (b *Bot) find(ctx context.Context, to int64, query string) {
 		b.notFound(ctx, to)
 		return
 	}
-	buf := new(strings.Builder)
-	for i, post := range posts {
-		fmt.Fprintf(buf, "%d: %s\n", i+1, post.Link)
+	for i := len(posts) - 1; i >= 0; i-- {
+		b.bot.SendMessage(ctx, &bot.SendMessageParams{
+			ChatID: to,
+			Text:   fmt.Sprintf("%d: %s\n", i+1, posts[i].Link),
+		})
 	}
-	answer := buf.String()
-	b.bot.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: to,
-		Text:   answer,
-	})
 }
 
 func (b *Bot) notFound(ctx context.Context, to int64) {

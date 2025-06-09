@@ -28,8 +28,7 @@ func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]models.Pos
 	query := `
 		SELECT id, source, link, created_at, message_id
 		FROM memes
-		WHERE "caption" @@ plainto_tsquery($1)
-		ORDER BY created_at DESC
+		ORDER BY "caption" <=> plainto_tsquery($1) ASC
 		LIMIT 5
 	`
 
