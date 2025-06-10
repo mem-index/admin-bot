@@ -26,10 +26,14 @@ func (r *Database) Close() {
 
 func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]models.Post, error) {
 	query := `
-		SELECT id, source, link, created_at, message_id
-		FROM memes
-		ORDER BY "caption" <=> plainto_tsquery($1) ASC
-		LIMIT 5
+		SELECT id, source, link, created_at, message_id FROM 
+			(	
+				SELECT id, source, link, created_at, message_id,  "caption" <=> plainto_tsquery($1) as score
+				FROM memes
+				ORDER BY score asc	
+				LIMIT 5
+			)
+		WHERE score < 'inf'
 	`
 
 	rows, err := r.pool.Query(ctx, query, msg)
