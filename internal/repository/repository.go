@@ -2,7 +2,7 @@ package repository
 
 import (
 	"context"
-	"index-bot/internal/repository/models"
+	"index-bot/internal/meme"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -24,11 +24,11 @@ func (r *Database) Close() {
 	r.pool.Close()
 }
 
-func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]models.Post, error) {
+func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]meme.UserView, error) {
 	query := `
-		SELECT id, source, link, created_at, message_id FROM 
+		SELECT link FROM 
 			(	
-				SELECT id, source, link, created_at, message_id,  "caption" <=> plainto_tsquery($1) as score
+				SELECT link, "caption" <=> plainto_tsquery($1) as score
 				FROM memes
 				ORDER BY score asc	
 				LIMIT 5
@@ -42,15 +42,11 @@ func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]models.Pos
 	}
 	defer rows.Close()
 
-	var posts []models.Post
+	var posts []meme.UserView
 	for rows.Next() {
-		var p models.Post
+		var p meme.UserView
 		err := rows.Scan(
-			&p.ID,
-			&p.Source,
 			&p.Link,
-			&p.CreatedAt,
-			&p.MessageID,
 		)
 		if err != nil {
 			return nil, err
