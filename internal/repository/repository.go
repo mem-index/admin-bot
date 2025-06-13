@@ -56,3 +56,14 @@ func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]meme.UserV
 
 	return posts, rows.Err()
 }
+
+func (r *Database) AddAdmin(ctx context.Context, chatId int64, name string) error {
+	query := `
+		INSERT into admins(id, name) values ($1, $2)
+		ON CONFLICT(id) DO UPDATE
+		SET id = $1, name = $2
+		;
+	`
+	_, err := r.pool.Exec(ctx, query, chatId, name)
+	return err
+}

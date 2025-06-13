@@ -31,7 +31,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	controller, err := bot.New(cfg.BotToken, *db)
+	controller, err := bot.New(cfg.BotToken, *db, cfg.Passwd)
 	if err != nil {
 		panic(err)
 	}

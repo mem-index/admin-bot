@@ -6,26 +6,18 @@ import (
 	"time"
 
 	"github.com/go-telegram/bot"
-	"github.com/go-telegram/bot/models"
 )
 
-var keyboard = &models.ReplyKeyboardMarkup{
-	Keyboard: [][]models.KeyboardButton{
-		{
-			{Text: FindMemeText},
-			{Text: GetHelpText},
-		},
-	},
-}
-
 type Bot struct {
-	bot *bot.Bot
-	db  repository.Database
+	bot    *bot.Bot
+	db     repository.Database
+	passwd string
 }
 
-func New(token string, db repository.Database) (*Bot, error) {
+func New(token string, db repository.Database, passwd string) (*Bot, error) {
 	bt := &Bot{
-		db: db,
+		db:     db,
+		passwd: passwd,
 	}
 	opts := []bot.Option{
 		bot.WithDefaultHandler(bt.defaultHandler),

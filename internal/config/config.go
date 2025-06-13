@@ -7,18 +7,22 @@ import (
 )
 
 type Config struct {
-	BotToken string
-	Host     string
-	Port     string
-	User     string
-	Password string
-	Database string
+	BotToken   string
+	Host       string
+	Port       string
+	User       string
+	DbPassword string
+	Database   string
+	Passwd     string
 }
 
 var ErrNotFound = errors.New("env not found")
 
 func (c *Config) Env() error {
 	if err := getEnv(&c.BotToken, "TOKEN"); err != nil {
+		return err
+	}
+	if err := getEnv(&c.Passwd, "PASSWD"); err != nil {
 		return err
 	}
 	if err := getEnv(&c.Host, "DB_HOST"); err != nil {
@@ -30,7 +34,7 @@ func (c *Config) Env() error {
 	if err := getEnv(&c.User, "DB_USER"); err != nil {
 		return err
 	}
-	if err := getEnv(&c.Password, "DB_PASSWD"); err != nil {
+	if err := getEnv(&c.DbPassword, "DB_PASSWD"); err != nil {
 		return err
 	}
 	if err := getEnv(&c.Database, "DB_DATABASE"); err != nil {
@@ -41,7 +45,7 @@ func (c *Config) Env() error {
 
 func (c *Config) DSN() string {
 	return fmt.Sprintf("postgresql://%s:%s@%s:%s/%s",
-		c.User, c.Password,
+		c.User, c.DbPassword,
 		c.Host, c.Port,
 		c.Database,
 	)
