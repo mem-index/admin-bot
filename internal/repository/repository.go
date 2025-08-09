@@ -24,39 +24,6 @@ func (r *Database) Close() {
 	r.pool.Close()
 }
 
-func (r *Database) GetPostsByTags(ctx context.Context, msg string) ([]meme.UserView, error) {
-	query := `
-		SELECT link FROM 
-			(	
-				SELECT link, "caption" <=> plainto_tsquery($1) as score
-				FROM memes
-				ORDER BY score asc	
-				LIMIT 5
-			)
-		WHERE score < 'inf'
-	`
-
-	rows, err := r.pool.Query(ctx, query, msg)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var posts []meme.UserView
-	for rows.Next() {
-		var p meme.UserView
-		err := rows.Scan(
-			&p.Link,
-		)
-		if err != nil {
-			return nil, err
-		}
-		posts = append(posts, p)
-	}
-
-	return posts, rows.Err()
-}
-
 func (r *Database) AddAdmin(ctx context.Context, chatId int64, name string) error {
 	query := `
 		INSERT into admins(id, name) values ($1, $2)
@@ -65,5 +32,33 @@ func (r *Database) AddAdmin(ctx context.Context, chatId int64, name string) erro
 		;
 	`
 	_, err := r.pool.Exec(ctx, query, chatId, name)
+	return err
+}
+
+func (r *Database) MemeForCheck(ctx context.Context) (*meme.Meme, error) {
+	query := `
+		SELECT 
+			id, 
+			status, 
+			link,
+			tsvector_to_array(caption),
+			tsvector_to_array(ocr)
+		FROM memes 
+		WHERE status = '` + string(meme.UNVERIFIED) + `'
+		LIMIT 1
+	`
+	row := r.pool.QueryRow(ctx, query)
+	var m meme.Meme
+	if err := row.Scan(&m.Id, &m.Status, &m.Link, &m.Tags, &m.OCR); err != nil {
+		return nil, err
+	}
+	return &m, nil
+}
+
+func (r *Database) UpdateMeme(ctx context.Context, m meme.Meme) error {
+	query := `
+		UPDATE memes SET status = $2 WHERE id = $1
+	`
+	_, err := r.pool.Exec(ctx, query, m.Id, m.Status)
 	return err
 }

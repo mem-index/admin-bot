@@ -21,7 +21,7 @@ func New(token string, db repository.Database, passwd string) (*Bot, error) {
 	}
 	opts := []bot.Option{
 		bot.WithDefaultHandler(bt.defaultHandler),
-		bot.WithCallbackQueryDataHandler("button", bot.MatchTypePrefix, bt.callbackHandler),
+		bot.WithCallbackQueryDataHandler("menu", bot.MatchTypePrefix, bt.menuHandler),
 		bot.WithCheckInitTimeout(time.Second * 20),
 	}
 	b, err := bot.New(token, opts...)
